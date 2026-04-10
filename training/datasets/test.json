@@ -1,0 +1,102 @@
+[
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc sort data=Kundenbasis_vv_04; by hb_kbs; run;\nproc sort data=Berater_04(keep=userid betreu region_zukunft profil_kurz where=(betreu ne \"\")) out= bish_beziehung_01 nodupkey;\nby betreu;\nrun;",
+    "output": "import pandas as pd\n\nKundenbasis_vv_04 = Kundenbasis_vv_04.sort_values(by='hb_kbs').reset_index(drop=True)\n\ncolumns_to_keep = ['userid', 'betreu', 'region_zukunft', 'profil_kurz']\nbish_beziehung_01 = Berater_04[columns_to_keep].copy()\n\nbish_beziehung_01 = bish_beziehung_01[\n    (bish_beziehung_01['betreu'].notna()) &\n    (bish_beziehung_01['betreu'] != \"\")\n].copy()\n\nbish_beziehung_01 = bish_beziehung_01.sort_values(by='betreu')\nbish_beziehung_01 = bish_beziehung_01.drop_duplicates(subset=['betreu'], keep='first').reset_index(drop=True)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "%let regel = '11: Verteilung restliche Fidleg-Kunden';\n%let cond_berater = (profil_kurz in ('Senior Experte','Senior Berater','Junior Berater','Berater') and fidleg_berater = 1);\n%let cond_kunden = (fidleg = 1);\n%verteilung_alle_reg(&cond_berater.,&cond_kunden.,&regel.);",
+    "output": "regel = \"11: Verteilung restliche Fidleg-Kunden\"\ncond_berater = \"profil_kurz in ['Senior Experte', 'Senior Berater', 'Junior Berater', 'Berater'] and fidleg_berater == 1\"\ncond_kunden = \"fidleg == 1\"\n\nverteilung_alle_reg(cond_berater, cond_kunden, regel)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc sql;\ncreate table portfolio_region_01 as\nselect region_zukunft\n%aggregation\nfrom Portfolio_01\ngroup by region_zukunft\norder by region_zukunft\n;",
+    "output": "import pandas as pd\n\nportfolio_region_01 = Portfolio_01.groupby('region_zukunft', as_index=False).agg(agg_dict)\nportfolio_region_01 = portfolio_region_01.sort_values(by='region_zukunft').reset_index(drop=True)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc export data=swork.portfolio_01\noutfile = \"V:\\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\\_Analysen\\2025\\Analyse_012_Remote_Advisory_Final_ARA\\Bookbuilding\\04. Output\\Bookbuilding Aggregation v08.xlsx\"\ndbms=xlsx replace;\nsheet=\"portfolio_01\";\nrun;",
+    "output": "import pandas as pd\n\noutput_path = r\"V:\\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\\_Analysen\\2025\\Analyse_012_Remote_Advisory_Final_ARA\\Bookbuilding\\04. Output\\Bookbuilding Aggregation v08.xlsx\"\n\nportfolio_01.to_excel(output_path, sheet_name=\"portfolio_01\", index=False)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc export data=swork.Portfolio_profil_01\noutfile = \"V:\\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\\_Analysen\\2025\\Analyse_012_Remote_Advisory_Final_ARA\\Bookbuilding\\04. Output\\Bookbuilding Aggregation v08.xlsx\"\ndbms=xlsx replace;\nsheet=\"Portfolio_profil_01\";\nrun;",
+    "output": "import pandas as pd\n\noutput_path = r\"V:\\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\\_Analysen\\2025\\Analyse_012_Remote_Advisory_Final_ARA\\Bookbuilding\\04. Output\\Bookbuilding Aggregation v08.xlsx\"\n\nwith pd.ExcelWriter(output_path, engine='openpyxl', mode='a', if_sheet_exists='replace') as writer:\n    Portfolio_profil_01.to_excel(writer, sheet_name=\"Portfolio_profil_01\", index=False)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc freq data=Kundenbasis_vv_05;\ntables regel userid / list missing;\nweight anzahl_stammnummern;\nrun;",
+    "output": "import pandas as pd\n\nfreq_regel = Kundenbasis_vv_05.groupby('regel', dropna=False)['anzahl_stammnummern'].sum().reset_index(name='Frequency')\nfreq_userid = Kundenbasis_vv_05.groupby('userid', dropna=False)['anzahl_stammnummern'].sum().reset_index(name='Frequency')"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "%macro aggregation_vir;\n, sum(anzahl_stammnummern) as anzahl_kunden\n, sum(anzahl_stammnummern*(fidleg = 0 and schliessungskunde = 0 and wegwechsler = 0 and pilotkunde = 0)) as anzahl_kunden_vir_verteilbar\n, sum(anzahl_stammnummern*(substr(userid,1,3) in (\"XX_\",\"YY_\"))) as anzahl_kunden_virtuell\n%mend aggregation_vir;",
+    "output": "import pandas as pd\n\ndf['temp_vir_verteilbar'] = df['anzahl_stammnummern'] * ((df['fidleg'] == 0) & (df['schliessungskunde'] == 0) & (df['wegwechsler'] == 0) & (df['pilotkunde'] == 0))\ndf['temp_virtuell'] = df['anzahl_stammnummern'] * (df['userid'].str[:3].isin(['XX_', 'YY_']))\n\nagg_dict_vir = {\n    'anzahl_kunden': ('anzahl_stammnummern', 'sum'),\n    'anzahl_kunden_vir_verteilbar': ('temp_vir_verteilbar', 'sum'),\n    'anzahl_kunden_virtuell': ('temp_virtuell', 'sum')\n}"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc sql;\ncreate table kundenzahlen_01 as\nselect rglevelname9 as filiale, sum(prio08 > 14 and gb_sub = \"P2\") as anzahl_wm_gesamt\nfrom kupo.Kfrm_basis_d9_202508\ngroup by rglevelname9\norder by rglevelname9\n;\nquit;",
+    "output": "import pandas as pd\n\nKfrm_basis_d9_202508['temp_wm_gesamt'] = ((Kfrm_basis_d9_202508['prio08'] > 14) & (Kfrm_basis_d9_202508['gb_sub'] == \"P2\")).astype(int)\nkundenzahlen_01 = Kfrm_basis_d9_202508.groupby('rglevelname9', as_index=False).agg(anzahl_wm_gesamt=('temp_wm_gesamt', 'sum'))\nkundenzahlen_01 = kundenzahlen_01.rename(columns={'rglevelname9': 'filiale'})\nkundenzahlen_01 = kundenzahlen_01.sort_values(by='filiale').reset_index(drop=True)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc sql;\ncreate table anteil_virt_port as\nselect a.*, b.anzahl_wm_gesamt from (\nselect region_wm, \"XX: Gesamt\" as marktgebiet_wm, \"XX: Gesamt\" as filiale  %aggregation_vir\nfrom kundenbasis_vv_05\ngroup by region_wm\nunion\nselect region_wm, marktgebiet_wm, \"XX: Gesamt\" as filiale %aggregation_vir\nfrom kundenbasis_vv_05\ngroup by region_wm, marktgebiet_wm\nunion\nselect region_wm, marktgebiet_wm, filiale %aggregation_vir\nfrom kundenbasis_vv_05\ngroup by region_wm, marktgebiet_wm, filiale\n) as a left join kundenzahlen_01 as b on a.filiale = b.filiale\norder by region_wm, marktgebiet_wm, filiale\n;\nquit;",
+    "output": "import pandas as pd\n\nagg_vir = {'anzahl_kunden': ('anzahl_stammnummern', 'sum'), 'anzahl_kunden_vir_verteilbar': ('temp_vir_verteilbar', 'sum'), 'anzahl_kunden_virtuell': ('temp_virtuell', 'sum')}\npart1 = kundenbasis_vv_05.groupby('region_wm', as_index=False).agg(**agg_vir)\npart1['marktgebiet_wm'], part1['filiale'] = \"XX: Gesamt\", \"XX: Gesamt\"\npart2 = kundenbasis_vv_05.groupby(['region_wm', 'marktgebiet_wm'], as_index=False).agg(**agg_vir)\npart2['filiale'] = \"XX: Gesamt\"\npart3 = kundenbasis_vv_05.groupby(['region_wm', 'marktgebiet_wm', 'filiale'], as_index=False).agg(**agg_vir)\na = pd.concat([part1, part2, part3], ignore_index=True)\nanteil_virt_port = pd.merge(a, kundenzahlen_01[['filiale', 'anzahl_wm_gesamt']], on='filiale', how='left')\nanteil_virt_port = anteil_virt_port.sort_values(by=['region_wm', 'marktgebiet_wm', 'filiale']).reset_index(drop=True)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc sort data=kfra.Remote_bookbuilding_fkn_202508(keep=bestandsfilialnummer kundenstammnummer vertriebsverbund) out= lookup_fkn_01 nodupkey;\nby bestandsfilialnummer kundenstammnummer;\nrun;",
+    "output": "import pandas as pd\n\ncols_to_keep = ['bestandsfilialnummer', 'kundenstammnummer', 'vertriebsverbund']\nlookup_fkn_01 = Remote_bookbuilding_fkn_202508[cols_to_keep].copy()\nlookup_fkn_01 = lookup_fkn_01.sort_values(by=['bestandsfilialnummer', 'kundenstammnummer'])\nlookup_fkn_01 = lookup_fkn_01.drop_duplicates(subset=['bestandsfilialnummer', 'kundenstammnummer'], keep='first').reset_index(drop=True)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc sort data=lookup_fkn_01; by vertriebsverbund; run;\nproc sort data=Kundenbasis_vv_05; by vertriebsverbund; run;",
+    "output": "import pandas as pd\n\nlookup_fkn_01 = lookup_fkn_01.sort_values(by='vertriebsverbund').reset_index(drop=True)\nKundenbasis_vv_05 = Kundenbasis_vv_05.sort_values(by='vertriebsverbund').reset_index(drop=True)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "data Kundenbasis_vv_05(drop=region_zukunft profil_kurz);\nmerge Kundenbasis_vv_04(in=a) bish_beziehung_01(rename=(betreu=hb_kbs));\nby hb_kbs;\nif a;\nif region_zukunft ne region_wm or profil_kurz = \"Teamleiter\" then userid = \"\";\nif userid ne \"\" then regel = \"01: bisherige Betreuung bleibt erhalten\";\nzufall = ranuni(31071977);\nif ertrag_rol < 10 then ertrag_win = 10;\nelse if ertrag_rol > 5000 then ertrag_win = 5000;\nelse ertrag_win = ertrag_rol;\nrun;",
+    "output": "import pandas as pd\nimport numpy as np\n\nbish_beziehung_01_renamed = bish_beziehung_01.rename(columns={'betreu': 'hb_kbs'})\nKundenbasis_vv_05 = pd.merge(Kundenbasis_vv_04, bish_beziehung_01_renamed, on='hb_kbs', how='left')\nmask_userid = (Kundenbasis_vv_05['region_zukunft'] != Kundenbasis_vv_05['region_wm']) | (Kundenbasis_vv_05['profil_kurz'] == 'Teamleiter')\nKundenbasis_vv_05.loc[mask_userid, 'userid'] = \"\"\nmask_regel = (Kundenbasis_vv_05['userid'].notna()) & (Kundenbasis_vv_05['userid'] != \"\")\nKundenbasis_vv_05.loc[mask_regel, 'regel'] = \"01: bisherige Betreuung bleibt erhalten\"\nnp.random.seed(31071977)\nKundenbasis_vv_05['zufall'] = np.random.uniform(0, 1, size=len(Kundenbasis_vv_05))\nKundenbasis_vv_05['ertrag_win'] = Kundenbasis_vv_05['ertrag_rol'].clip(lower=10, upper=5000)\nKundenbasis_vv_05 = Kundenbasis_vv_05.drop(columns=['region_zukunft', 'profil_kurz'], errors='ignore')"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "data schluesselungsliste_01;\nmerge Kundenbasis_vv_05(in=a keep= vertriebsverbund userid) lookup_fkn_01;\nby vertriebsverbund;\nif a;\nrun;",
+    "output": "import pandas as pd\n\nschluesselungsliste_01 = pd.merge(Kundenbasis_vv_05[['vertriebsverbund', 'userid']], lookup_fkn_01, on='vertriebsverbund', how='left')"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc sql;\ncreate table update_berater_01 as\nselect userid, sum(anzahl_stammnummern) as anzahl_kunden, sum(ertrag_win) as ertrag_win\nfrom Kundenbasis_vv_05\nwhere userid ne \"\"\ngroup by userid\norder by userid\n;\nquit;",
+    "output": "import pandas as pd\n\nupdate_berater_01 = Kundenbasis_vv_05[(Kundenbasis_vv_05['userid'].notna()) & (Kundenbasis_vv_05['userid'] != \"\")]\nupdate_berater_01 = update_berater_01.groupby('userid', as_index=False).agg(anzahl_kunden=('anzahl_stammnummern', 'sum'), ertrag_win=('ertrag_win', 'sum'))\nupdate_berater_01 = update_berater_01.sort_values(by='userid').reset_index(drop=True)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "proc sort data=berater_06; by userid; run;\nproc sort data=update_berater_01; by userid; run;",
+    "output": "import pandas as pd\n\nberater_06 = berater_06.sort_values(by='userid').reset_index(drop=True)\nupdate_berater_01 = update_berater_01.sort_values(by='userid').reset_index(drop=True)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "data berater_07;\nmerge berater_06(in=a) update_berater_01(rename=(ertrag_win = ertrag_portfolio));\nby userid;\nif a;\nif ertrag_portfolio = . then ertrag_portfolio = 0;\nertrag_je_zielkunde = ertrag_portfolio / ziel_portfolio;\nrun;",
+    "output": "import pandas as pd\n\nupdate_berater_01_renamed = update_berater_01.rename(columns={'ertrag_win': 'ertrag_portfolio'})\nberater_07 = pd.merge(berater_06, update_berater_01_renamed, on='userid', how='left')\nberater_07['ertrag_portfolio'] = berater_07['ertrag_portfolio'].fillna(0)\nberater_07['ertrag_je_zielkunde'] = berater_07['ertrag_portfolio'] / berater_07['ziel_portfolio']"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "%macro verteilung_alle_reg(bed_berater, bed_kunden, regelname);\n%let region = 'Süd';\n%let string1 = (region_zukunft = &region. and &bed_berater. and fidleg_berater = 1);\n%let string2 = (region_wm = &region. and &bed_kunden. and fidleg = 1);\n%verteilung(&string1., &string2., &regelname. );\n%mend verteilung_alle_reg;",
+    "output": "def verteilung_alle_reg(bed_berater, bed_kunden, regelname, verteilung_func):\n    regions = ['Süd', 'Südwest', 'Nord', 'Nordwest', 'Ost', 'West']\n    for region in regions:\n        string1 = f\"(region_zukunft == '{region}') & ({bed_berater}) & (fidleg_berater == 1)\"\n        string2 = f\"(region_wm == '{region}') & ({bed_kunden}) & (fidleg == 1)\"\n        verteilung_func(string1, string2, regelname)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "%let regel = '02: Teamleiter erhalten Hochertragskunden';\n%let cond_berater = (profil_kurz = 'Teamleiter');\n%let cond_kunden = (ertrag_rol > 20000);\n%verteilung_alle_reg(&cond_berater.,&cond_kunden.,&regel.);",
+    "output": "regel = '02: Teamleiter erhalten Hochertragskunden'\ncond_berater = \"profil_kurz == 'Teamleiter'\"\ncond_kunden = \"ertrag_rol > 20000\"\nverteilung_alle_reg(cond_berater, cond_kunden, regel, verteilung)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "data _null_;\nset Berater_06(where=(fidleg_berater=1));\nlength fidleg_beraterliste $27000;\nretain fidleg_beraterliste \"\";\nif _N_=1 then do; fidleg_beraterliste= \"'\" !! userid !! \"'\"; end;\nelse fidleg_beraterliste=trim(fidleg_beraterliste) !! \", '\" !! userid !! \"'\";\ncall symput('fidleg_beraterliste',fidleg_beraterliste);\nrun;",
+    "output": "import pandas as pd\nberater_filtered = Berater_06[Berater_06['fidleg_berater'] == 1].copy()\nfidleg_beraterliste = ', '.join([f\"'{userid}'\" for userid in berater_filtered['userid']])\nprint(fidleg_beraterliste)"
+  },
+  {
+    "instruction": "Translate the following SAS code into Python. Maintain the exact variable names, business logic, and mapping categories.",
+    "input": "data Kundenbasis_vv_05;\nset Kundenbasis_vv_05;\nif userid ne \"\" and regel ne \"01: bisherige Betreuung bleibt erhalten\" and fidleg = 1 then output;\nrun;",
+    "output": "import pandas as pd\nKundenbasis_vv_05 = Kundenbasis_vv_05[(Kundenbasis_vv_05['userid'] != \"\") & (Kundenbasis_vv_05['regel'] != \"01: bisherige Betreuung bleibt erhalten\") & (Kundenbasis_vv_05['fidleg'] == 1)].copy()"
+  }
+]
