@@ -1,0 +1,2 @@
+Model,CodeBLEU_%,Syntax_Validity_%,Functional_Correctness_%,AST_Match_%,Avg_Time_ms,Samples
+Qwen2.5-Coder-1.5B (Base),43.24,90.00,30.15,69.23,2344,20

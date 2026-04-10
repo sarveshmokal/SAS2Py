@@ -1,0 +1,285 @@
+id,sas_code,reference,generated,correctness_1to5,readability_1to5,completeness_1to5,overall_1to5,notes
+1,"proc sort data=Kundenbasis_vv_04; by hb_kbs; run;
+proc sort data=Berater_04(keep=userid betreu region_zukunft profil_kurz where=(betreu ne """")) out= bish_beziehung_01 nodupkey;
+by betreu;
+run;","import pandas as pd
+
+Kundenbasis_vv_04 = Kundenbasis_vv_04.sort_values(by='hb_kbs').reset_index(drop=True)
+
+columns_to_keep = ['userid', 'betreu', 'region_zukunft', 'profil_kurz']
+bish_beziehung_01 = ","import pandas as pd
+
+# Read the data
+kundenbasis_vv_04 = pd.read_csv('Kundenbasis_vv_04.csv')
+berater_04 = pd.read_csv('Berater_04.csv')
+
+# Sort the data
+kundenbasis_vv_04 = kundenbasis_vv_04.sort_val",,,,,
+2,"%let regel = '11: Verteilung restliche Fidleg-Kunden';
+%let cond_berater = (profil_kurz in ('Senior Experte','Senior Berater','Junior Berater','Berater') and fidleg_berater = 1);
+%let cond_kunden = (f","regel = ""11: Verteilung restliche Fidleg-Kunden""
+cond_berater = ""profil_kurz in ['Senior Experte', 'Senior Berater', 'Junior Berater', 'Berater'] and fidleg_berater == 1""
+cond_kunden = ""fidleg == 1""
+
+","import pandas as pd
+
+# Define the variables
+regel = '11: Verteilung restliche Fidleg-Kunden'
+cond_berater = (profil_kurz in ('Senior Experte','Senior Berater','Junior Berater','Berater') and fidleg_be",,,,,
+3,"proc sql;
+create table portfolio_region_01 as
+select region_zukunft
+%aggregation
+from Portfolio_01
+group by region_zukunft
+order by region_zukunft
+;","import pandas as pd
+
+portfolio_region_01 = Portfolio_01.groupby('region_zukunft', as_index=False).agg(agg_dict)
+portfolio_region_01 = portfolio_region_01.sort_values(by='region_zukunft').reset_index(d","import pandas as pd
+
+# Load the data
+df = pd.read_csv('Portfolio_01.csv')
+
+# Group the data by region_zukunft and calculate the aggregation
+df_grouped = df.groupby('region_zukunft').agg({
+    'column1",,,,,
+4,"proc export data=swork.portfolio_01
+outfile = ""V:\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\_Analysen\2025\Analyse_012_Remote_Advisory_Final_ARA\Bookbuilding\04. Output\Bookbuilding Aggregation v08.xlsx""
+dbms=","import pandas as pd
+
+output_path = r""V:\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\_Analysen\2025\Analyse_012_Remote_Advisory_Final_ARA\Bookbuilding\04. Output\Bookbuilding Aggregation v08.xlsx""
+
+portfolio_01.t","import pandas as pd
+import openpyxl
+
+# Read the SAS data into a pandas DataFrame
+df = pd.read_sas(""V:\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\_Analysen\2025\Analyse_012_Remote_Advisory_Final_ARA\Bookbuilding",,,,,
+5,"proc export data=swork.Portfolio_profil_01
+outfile = ""V:\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\_Analysen\2025\Analyse_012_Remote_Advisory_Final_ARA\Bookbuilding\04. Output\Bookbuilding Aggregation v08.xlsx","import pandas as pd
+
+output_path = r""V:\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\_Analysen\2025\Analyse_012_Remote_Advisory_Final_ARA\Bookbuilding\04. Output\Bookbuilding Aggregation v08.xlsx""
+
+with pd.ExcelW","import pandas as pd
+import openpyxl
+
+# Read the SAS data into a pandas DataFrame
+df = pd.read_sas('V:\CK-Ber_SmartDOC-Kdn_SDOC_OCC_P_6\_Analysen\2025\Analyse_012_Remote_Advisory_Final_ARA\Bookbuilding",,,,,
+6,"proc freq data=Kundenbasis_vv_05;
+tables regel userid / list missing;
+weight anzahl_stammnummern;
+run;","import pandas as pd
+
+freq_regel = Kundenbasis_vv_05.groupby('regel', dropna=False)['anzahl_stammnummern'].sum().reset_index(name='Frequency')
+freq_userid = Kundenbasis_vv_05.groupby('userid', dropna=F","import pandas as pd
+import numpy as np
+
+# Load the data
+df = pd.read_csv('Kundenbasis_vv_05.csv')
+
+# Calculate the frequency of regel and userid
+df['regel'] = df['regel'].astype(str)
+df['userid'] = df",,,,,
+7,"%macro aggregation_vir;
+, sum(anzahl_stammnummern) as anzahl_kunden
+, sum(anzahl_stammnummern*(fidleg = 0 and schliessungskunde = 0 and wegwechsler = 0 and pilotkunde = 0)) as anzahl_kunden_vir_vertei","import pandas as pd
+
+df['temp_vir_verteilbar'] = df['anzahl_stammnummern'] * ((df['fidleg'] == 0) & (df['schliessungskunde'] == 0) & (df['wegwechsler'] == 0) & (df['pilotkunde'] == 0))
+df['temp_virtue","import pandas as pd
+
+def aggregation_vir(df):
+    df['anzahl_kunden'] = df['anzahl_stammnummern'].sum()
+    df['anzahl_kunden_vir_verteilbar'] = (df['anzahl_stammnummern'] * (df['fidleg'] == 0) & (df[",,,,,
+8,"proc sql;
+create table kundenzahlen_01 as
+select rglevelname9 as filiale, sum(prio08 > 14 and gb_sub = ""P2"") as anzahl_wm_gesamt
+from kupo.Kfrm_basis_d9_202508
+group by rglevelname9
+order by rglevelna","import pandas as pd
+
+Kfrm_basis_d9_202508['temp_wm_gesamt'] = ((Kfrm_basis_d9_202508['prio08'] > 14) & (Kfrm_basis_d9_202508['gb_sub'] == ""P2"")).astype(int)
+kundenzahlen_01 = Kfrm_basis_d9_202508.grou","import pandas as pd
+
+df = pd.read_csv('kupo/Kfrm_basis_d9_202508.csv')
+
+df['filiale'] = df['rglevelname9']
+df['anzahl_wm_gesamt'] = df[(df['prio08'] > 14) & (df['gb_sub'] == 'P2')].groupby('filiale').",,,,,
+9,"proc sql;
+create table anteil_virt_port as
+select a.*, b.anzahl_wm_gesamt from (
+select region_wm, ""XX: Gesamt"" as marktgebiet_wm, ""XX: Gesamt"" as filiale  %aggregation_vir
+from kundenbasis_vv_05
+grou","import pandas as pd
+
+agg_vir = {'anzahl_kunden': ('anzahl_stammnummern', 'sum'), 'anzahl_kunden_vir_verteilbar': ('temp_vir_verteilbar', 'sum'), 'anzahl_kunden_virtuell': ('temp_virtuell', 'sum')}
+par","import pandas as pd
+
+# Load data
+df = pd.read_csv('kundenbasis_vv_05.csv')
+
+# Define aggregation function
+def aggregation_vir(group):
+    return group.sum()
+
+# Create new table
+anteil_virt_port = df.g",,,,,
+10,"proc sort data=kfra.Remote_bookbuilding_fkn_202508(keep=bestandsfilialnummer kundenstammnummer vertriebsverbund) out= lookup_fkn_01 nodupkey;
+by bestandsfilialnummer kundenstammnummer;
+run;","import pandas as pd
+
+cols_to_keep = ['bestandsfilialnummer', 'kundenstammnummer', 'vertriebsverbund']
+lookup_fkn_01 = Remote_bookbuilding_fkn_202508[cols_to_keep].copy()
+lookup_fkn_01 = lookup_fkn_01.","import pandas as pd
+
+# Read the SAS data into a pandas DataFrame
+df = pd.read_sas('kfra.Remote_bookbuilding_fkn_202508.sas7bdat', format='sas7bdat')
+
+# Sort the DataFrame by 'bestandsfilialnummer' and",,,,,
+11,"proc sort data=lookup_fkn_01; by vertriebsverbund; run;
+proc sort data=Kundenbasis_vv_05; by vertriebsverbund; run;","import pandas as pd
+
+lookup_fkn_01 = lookup_fkn_01.sort_values(by='vertriebsverbund').reset_index(drop=True)
+Kundenbasis_vv_05 = Kundenbasis_vv_05.sort_values(by='vertriebsverbund').reset_index(drop=T","import pandas as pd
+
+# Load the data
+lookup_fkn_01 = pd.read_csv('lookup_fkn_01.csv')
+Kundenbasis_vv_05 = pd.read_csv('Kundenbasis_vv_05.csv')
+
+# Sort the data
+lookup_fkn_01 = lookup_fkn_01.sort_value",,,,,
+12,"data Kundenbasis_vv_05(drop=region_zukunft profil_kurz);
+merge Kundenbasis_vv_04(in=a) bish_beziehung_01(rename=(betreu=hb_kbs));
+by hb_kbs;
+if a;
+if region_zukunft ne region_wm or profil_kurz = ""Team","import pandas as pd
+import numpy as np
+
+bish_beziehung_01_renamed = bish_beziehung_01.rename(columns={'betreu': 'hb_kbs'})
+Kundenbasis_vv_05 = pd.merge(Kundenbasis_vv_04, bish_beziehung_01_renamed, on","import random
+
+# Define the variables
+region_zukunft = ""region_zukunft""
+profil_kurz = ""profil_kurz""
+userid = """"
+regel = """"
+zufall = random.random()
+ertrag_rol = 0
+ertrag_win = 0
+
+# Define the merge an",,,,,
+13,"data schluesselungsliste_01;
+merge Kundenbasis_vv_05(in=a keep= vertriebsverbund userid) lookup_fkn_01;
+by vertriebsverbund;
+if a;
+run;","import pandas as pd
+
+schluesselungsliste_01 = pd.merge(Kundenbasis_vv_05[['vertriebsverbund', 'userid']], lookup_fkn_01, on='vertriebsverbund', how='left')","import pandas as pd
+
+# Load the data
+kundenbasis_vv_05 = pd.read_csv('kundenbasis_vv_05.csv')
+lookup_fkn_01 = pd.read_csv('lookup_fkn_01.csv')
+
+# Merge the data
+merged_data = pd.merge(kundenbasis_vv_0",,,,,
+14,"proc sql;
+create table update_berater_01 as
+select userid, sum(anzahl_stammnummern) as anzahl_kunden, sum(ertrag_win) as ertrag_win
+from Kundenbasis_vv_05
+where userid ne """"
+group by userid
+order by u","import pandas as pd
+
+update_berater_01 = Kundenbasis_vv_05[(Kundenbasis_vv_05['userid'].notna()) & (Kundenbasis_vv_05['userid'] != """")]
+update_berater_01 = update_berater_01.groupby('userid', as_index","import pandas as pd
+
+# Load the data
+df = pd.read_csv('Kundenbasis_vv_05.csv')
+
+# Filter out rows with empty userid
+df = df[df['userid'] != '']
+
+# Group by userid and calculate the sum of anzahl_stamm",,,,,
+15,"proc sort data=berater_06; by userid; run;
+proc sort data=update_berater_01; by userid; run;","import pandas as pd
+
+berater_06 = berater_06.sort_values(by='userid').reset_index(drop=True)
+update_berater_01 = update_berater_01.sort_values(by='userid').reset_index(drop=True)","import pandas as pd
+
+# Load the data
+berater_06 = pd.read_csv('berater_06.csv')
+update_berater_01 = pd.read_csv('update_berater_01.csv')
+
+# Sort the data
+berater_06 = berater_06.sort_values(by='userid",,,,,
+16,"data berater_07;
+merge berater_06(in=a) update_berater_01(rename=(ertrag_win = ertrag_portfolio));
+by userid;
+if a;
+if ertrag_portfolio = . then ertrag_portfolio = 0;
+ertrag_je_zielkunde = ertrag_port","import pandas as pd
+
+update_berater_01_renamed = update_berater_01.rename(columns={'ertrag_win': 'ertrag_portfolio'})
+berater_07 = pd.merge(berater_06, update_berater_01_renamed, on='userid', how='lef","import pandas as pd
+
+# Load the data
+berater_06 = pd.read_csv('berater_06.csv')
+update_berater_01 = pd.read_csv('update_berater_01.csv')
+
+# Merge the data
+merged_data = pd.merge(berater_06, update_ber",,,,,
+17,"%macro verteilung_alle_reg(bed_berater, bed_kunden, regelname);
+%let region = 'Süd';
+%let string1 = (region_zukunft = &region. and &bed_berater. and fidleg_berater = 1);
+%let string2 = (region_wm = &r","def verteilung_alle_reg(bed_berater, bed_kunden, regelname, verteilung_func):
+    regions = ['Süd', 'Südwest', 'Nord', 'Nordwest', 'Ost', 'West']
+    for region in regions:
+        string1 = f""(region","import pandas as pd
+
+def verteilung_alle_reg(bed_berater, bed_kunden, regelname):
+    # Define the regions
+    region = 'Süd'
+    
+    # Define the conditions
+    string1 = (region_zukunft == region a",,,,,
+18,"%let regel = '02: Teamleiter erhalten Hochertragskunden';
+%let cond_berater = (profil_kurz = 'Teamleiter');
+%let cond_kunden = (ertrag_rol > 20000);
+%verteilung_alle_reg(&cond_berater.,&cond_kunden.,&","regel = '02: Teamleiter erhalten Hochertragskunden'
+cond_berater = ""profil_kurz == 'Teamleiter'""
+cond_kunden = ""ertrag_rol > 20000""
+verteilung_alle_reg(cond_berater, cond_kunden, regel, verteilung)","import pandas as pd
+
+# Define the conditions
+cond_berater = (df['profil_kurz'] == 'Teamleiter')
+cond_kunden = (df['ertrag_rol'] > 20000)
+
+# Define the rule
+rule = '02: Teamleiter erhalten Hochertragsk",,,,,
+19,"data _null_;
+set Berater_06(where=(fidleg_berater=1));
+length fidleg_beraterliste $27000;
+retain fidleg_beraterliste """";
+if _N_=1 then do; fidleg_beraterliste= ""'"" !! userid !! ""'""; end;
+else fidleg_b","import pandas as pd
+berater_filtered = Berater_06[Berater_06['fidleg_berater'] == 1].copy()
+fidleg_beraterliste = ', '.join([f""'{userid}'"" for userid in berater_filtered['userid']])
+print(fidleg_berat","import pandas as pd
+
+df = pd.read_csv('Berater_06.csv')
+
+df['fidleg_beraterliste'] = ''
+
+for index, row in df.iterrows():
+    if row['fidleg_berater'] == 1:
+        df.at[index, 'fidleg_beraterliste']",,,,,
+20,"data Kundenbasis_vv_05;
+set Kundenbasis_vv_05;
+if userid ne """" and regel ne ""01: bisherige Betreuung bleibt erhalten"" and fidleg = 1 then output;
+run;","import pandas as pd
+Kundenbasis_vv_05 = Kundenbasis_vv_05[(Kundenbasis_vv_05['userid'] != """") & (Kundenbasis_vv_05['regel'] != ""01: bisherige Betreuung bleibt erhalten"") & (Kundenbasis_vv_05['fidleg']","import pandas as pd
+
+df = pd.read_csv('Kundenbasis_vv_05.csv')
+
+df = df[(df['userid'] != '') & (df['regel'] != '01: bisherige Betreuung bleibt erhalten') & (df['fidleg'] == 1)]
+
+df.to_csv('Kundenbasis",,,,,

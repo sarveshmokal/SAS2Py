@@ -1,0 +1,32 @@
+CodeBLEU Comparison Report — All 3 Models (Best Versions)
+==================================================
+
+Qwen2.5-Coder 1.5B (LoRA v6):
+  CodeBLEU:                62.49%
+  Syntax Validity:         100.00%
+  Functional Correctness:  55.13%
+  AST Match:               80.35%
+  Training Time:           54 seconds
+  Approach:                LoRA (r=8, alpha=16)
+
+Llama 3.1 8B Instruct (LoRA v4):
+  CodeBLEU:                71.27%
+  Syntax Validity:         100.00%
+  Functional Correctness:  66.66%
+  AST Match:               82.66%
+  Training Time:           678 seconds (~11 min)
+  Approach:                LoRA (r=16, alpha=32)
+
+DeepSeek Coder 6.7B (QLoRA v2):
+  CodeBLEU:                36.40%
+  Syntax Validity:         85.00%
+  Functional Correctness:  40.44%
+  AST Match:               51.16%
+  Training Time:           74.6 minutes
+  Approach:                QLoRA 4-bit (r=16, alpha=32)
+
+Note: Despite lower automated metrics, DeepSeek produced the most
+consistent translations on real-world Deutsche Bank production SAS code.
+Llama had the highest CodeBLEU but hallucinated on production code.
+Qwen was selected as the production model for its balance of speed,
+syntax validity, and consistent output quality.

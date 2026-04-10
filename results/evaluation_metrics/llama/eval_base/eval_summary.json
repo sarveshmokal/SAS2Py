@@ -1,0 +1,9 @@
+{
+  "model": "Llama-3.1-8B-Instruct (Base)",
+  "samples": 20,
+  "codebleu_pct": 50.22,
+  "syntax_validity_pct": 100.0,
+  "functional_correctness_pct": 41.25,
+  "ast_match_pct": 76.25,
+  "avg_time_ms": 3348
+}

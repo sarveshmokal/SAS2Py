@@ -1,0 +1,18 @@
+{
+  "model": "Llama-3.1-8B-Instruct (LoRA v1)",
+  "version": "v1",
+  "config": "v6-proven: r=8, merged data, 3 epochs",
+  "samples": 20,
+  "codebleu_pct": 61.53,
+  "syntax_validity_pct": 95.0,
+  "functional_correctness_pct": 54.72,
+  "ast_match_pct": 75.75,
+  "avg_time_ms": 3150,
+  "training_time_s": 321,
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.1,
+  "learning_rate": 0.0002,
+  "epochs": 3,
+  "train_samples": 245
+}

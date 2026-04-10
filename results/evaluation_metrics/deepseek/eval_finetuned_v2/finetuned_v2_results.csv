@@ -1,0 +1,2 @@
+Sample ID,Syntax Validity (%),BLEU (%),CodeBLEU (%),AST Similarity (%),Keyword F1 (%),Functional Score (%)
+AVERAGE,85,19.17,36.4,51.16,44.62,40.44

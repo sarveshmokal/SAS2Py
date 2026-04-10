@@ -1,0 +1,4 @@
+Model,CodeBLEU_%,BLEU_%,WeightedBLEU_%,SyntaxMatch_%,Dataflow_%,SyntaxValidity_%,FuncCorrectness_%,ASTMatch_%
+Qwen_v6,62.49,,,,,100.00,55.13,80.35
+Llama_v4,71.27,,,,,100.00,66.66,82.66
+DeepSeek_v2,36.40,,,,,85.00,,

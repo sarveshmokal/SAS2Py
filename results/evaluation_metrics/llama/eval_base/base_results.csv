@@ -1,0 +1,2 @@
+Model,CodeBLEU_%,Syntax_Validity_%,Functional_Correctness_%,AST_Match_%,Avg_Time_ms,Samples
+Llama-3.1-8B-Instruct (Base),50.22,100.00,41.25,76.25,3348,20

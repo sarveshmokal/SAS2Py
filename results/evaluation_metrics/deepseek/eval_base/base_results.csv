@@ -1,0 +1,2 @@
+Model,CodeBLEU_%,Syntax_Validity_%,Functional_Correctness_%,AST_Match_%,Samples
+DeepSeek-Coder-6.7B (Base),32,85,37.41,46.75,20

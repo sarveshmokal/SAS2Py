@@ -1,0 +1,5 @@
+Metric,Base_%,LoRA_v1_%,Delta_%,Improvement_%
+CodeBLEU,43.24,57.31,+14.07,+32.5
+Syntax Validity,90.00,95.00,+5.00,+5.6
+Func Correctness,30.15,50.27,+20.12,+66.7
+AST Match,69.23,72.33,+3.10,+4.5

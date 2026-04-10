@@ -1,0 +1,9 @@
+{
+  "model": "deepseek-coder-6.7b-base",
+  "samples": 20,
+  "codebleu_pct": 32.00,
+  "syntax_validity_pct": 85.00,
+  "functional_correctness_pct": 37.41,
+  "ast_match_pct": 46.75
+  
+}

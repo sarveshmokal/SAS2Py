@@ -1,0 +1,10 @@
+{
+  "model": "Qwen2.5-Coder-1.5B (LoRA v1)",
+  "samples": 20,
+  "codebleu_pct": 57.31,
+  "syntax_validity_pct": 95.0,
+  "functional_correctness_pct": 50.27,
+  "ast_match_pct": 72.33,
+  "avg_time_ms": 4022,
+  "training_time_s": 176
+}

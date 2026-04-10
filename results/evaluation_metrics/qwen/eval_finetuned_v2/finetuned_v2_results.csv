@@ -1,0 +1,2 @@
+Model,CodeBLEU_%,Syntax_Validity_%,Functional_Correctness_%,AST_Match_%,Avg_Time_ms,Training_Time_s,Samples
+Qwen2.5-Coder-1.5B (LoRA v2),56.53,90.00,47.77,71.87,3218,123,20

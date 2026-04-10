@@ -1,0 +1,18 @@
+{
+  "model_name": "deepseek-coder-6.7b-v2",
+  "model_id": "deepseek-ai/deepseek-coder-6.7b-base",
+  "version": "v2",
+  "timestamp": "2026-03-31T13:26:44.027757",
+  "key_fix": "completion-only training - loss only on Python output tokens",
+  "changes": "completion-only masking, LR=0.0002, r=16, alpha=32, epochs=5, eff_batch=16",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "epochs": 5,
+  "learning_rate": 0.0002,
+  "final_train_loss": 0.1541,
+  "final_eval_loss": 0.726,
+  "best_eval_loss": 0.6487,
+  "training time min": 74.6 
+  
+}

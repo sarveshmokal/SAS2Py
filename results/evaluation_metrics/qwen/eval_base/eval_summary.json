@@ -1,0 +1,9 @@
+{
+  "model": "Qwen2.5-Coder-1.5B (Base)",
+  "samples": 20,
+  "codebleu_pct": 43.24,
+  "syntax_validity_pct": 90.0,
+  "functional_correctness_pct": 30.15,
+  "ast_match_pct": 69.23,
+  "avg_time_ms": 2344
+}

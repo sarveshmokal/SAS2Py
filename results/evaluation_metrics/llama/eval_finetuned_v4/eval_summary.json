@@ -1,0 +1,20 @@
+{
+  "model": "Llama-3.1-8B-Instruct (LoRA v4)",
+  "version": "v4",
+  "config": "Regularization: drop=0.15, wd=0.01, label_smooth=0.1, 80% aug, lr=5e-5",
+  "samples": 20,
+  "codebleu_pct": 71.27,
+  "syntax_validity_pct": 100.0,
+  "functional_correctness_pct": 66.66,
+  "ast_match_pct": 82.66,
+  "avg_time_ms": 2776,
+  "training_time_s": 678,
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.15,
+  "learning_rate": 5e-05,
+  "weight_decay": 0.01,
+  "label_smoothing": 0.1,
+  "epochs": 5,
+  "train_samples": 315
+}

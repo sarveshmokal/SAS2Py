@@ -1,0 +1,2 @@
+Model,CodeBLEU_%,Syntax_%,FuncCorr_%,AST_%,Avg_ms,Train_s
+Llama-3.1-8B (v6),67.89,100.00,63.97,81.11,3484,406
