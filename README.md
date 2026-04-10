@@ -1,3 +1,5 @@
+> **Note:** This project was originally developed at the [SRH-Heidelberg-University-ADSA](https://github.com/SRH-Heidelberg-University-ADSA) organization as a Proof of Concept for Deutsche Bank AG. This is a personal copy for portfolio purposes. Original repo: [SRH-Heidelberg-University-ADSA/SAS2Py](https://github.com/SRH-Heidelberg-University-ADSA/SAS2Py)
+
 # SAS2Py — Multi-Model SAS to Python Translator
 
 AI-powered tool for translating legacy SAS code into modern Python using fine-tuned Large Language Models and Retrieval-Augmented Generation (RAG).
