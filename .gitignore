@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.env
+.env.example
+.ipynb_checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.h5
+models/
+node_modules/
+*.zip
+*.tar.gz
+.DS_Store
+venv/
+logs/*.log

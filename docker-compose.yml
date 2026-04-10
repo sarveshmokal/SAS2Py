@@ -1,0 +1,30 @@
+# Docker Compose — SAS2Py Frontend
+# ==================================
+# Deploys the Streamlit frontend as a container.
+# The backend runs separately on a GPU server.
+#
+# Usage:
+#   1. Set SAS2PY_API to your backend URL
+#   2. docker-compose up -d
+#
+# With Portainer:
+#   Upload this file as a stack in Portainer.io
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sas2py-frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - SAS2PY_API=${SAS2PY_API:-http://host.docker.internal:8000}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+# Docker Compose by Basavraj Kotrashetti

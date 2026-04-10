@@ -1,0 +1,42 @@
+# SAS2Py — Python Dependencies
+# Install: pip install -r requirements.txt
+
+# ── Web Frameworks ─────────────────────────────────────
+fastapi==0.115.0
+uvicorn[standard]==0.32.1
+streamlit==1.40.2
+
+# ── Data Validation ────────────────────────────────────
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# ── Database ───────────────────────────────────────────
+psycopg2-binary==2.9.10
+pgvector==0.3.6
+
+# ── AI/ML Models ───────────────────────────────────────
+torch==2.6.0
+transformers==4.47.1
+sentence-transformers==3.3.1
+accelerate==1.2.1
+peft==0.18.1
+
+# ── Data Processing ────────────────────────────────────
+pandas==2.2.3
+numpy==2.2.1
+scikit-learn==1.6.0
+
+# ── Utilities ──────────────────────────────────────────
+python-dotenv==1.0.1
+requests==2.32.3
+python-multipart==0.0.20
+loguru==0.7.3
+
+# ── Testing ────────────────────────────────────────────
+pytest==8.3.4
+pytest-asyncio==0.25.2
+httpx==0.28.1
+
+# ── Code Quality ───────────────────────────────────────
+black==24.10.0
+flake8==7.1.1
